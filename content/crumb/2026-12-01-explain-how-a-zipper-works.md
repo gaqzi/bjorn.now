@@ -11,7 +11,7 @@ series: ['advent-of-system-seeing']
 ---
 I have been reading [The Advent of System Seeing](https://mastodon.social/@RuthMalan/tagged/AdventOfSystemSeeing) by [Ruth Malan](https://mastodon.social/@RuthMalan) on Mastodon for the last couple of years, and I figured I would try to engage with the content this year. Let's see how many days I end up actually doing 😁
 
-The [prompts and context are from the email newsletter](https://buttondown.com/RuthMalan/archive/day-1-explain-how-a-zipper-works/), so read it to get more context.
+See [prompts and context from Ruth](https://www.ruthmalan.com/Advent/2026/Day1.html), so read it to get more context.
 
 <!--more-->
 
