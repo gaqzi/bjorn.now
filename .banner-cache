@@ -303,7 +303,7 @@
     "content_hash": "3064a4f50af468130cc7c3f7b388eb3f"
   },
   "assets/img/banners/2025-08-02-the-link-rel-href-is-a-bit-like-a-correlation-id-between-services-and-i-need-also-to-have-it-on-my-canonical-page.png": {
-    "content_hash": "0b1dc1a1c1c9221f894b3a2328d7cc80"
+    "content_hash": "e5c486d0aeae51b5303723b357d2382b"
   },
   "assets/img/banners/2025-08-02-the-scripts-inside-a-shell-script-inherit-access-to-stdin-when-you-call-them.png": {
     "content_hash": "ad8cadbbd7054412960c669c3b9070ee"
@@ -333,7 +333,7 @@
     "content_hash": "02752a5a861bfe05dac5ee54cd892558"
   },
   "assets/img/banners/2025-09-30-focus-visible-instead-of-focus-to-avoid-extra-styling.png": {
-    "content_hash": "03e2b8462883034c6600a7a92259218b"
+    "content_hash": "c3b2878a59855d7e5bc8d86b73991266"
   },
   "assets/img/banners/2025-10-01-use-resolve-with-curl-when-testing-caddy-on-localhost.png": {
     "content_hash": "a89fb79ac48925f95a4054515e0a5f28"
@@ -342,7 +342,7 @@
     "content_hash": "2868b7b5be3a41ba1f8ceac632a94368"
   },
   "assets/img/banners/2025-10-08-hugos-resources-get-only-finds-files-in-assets-not-static.png": {
-    "content_hash": "22b4573c75423b847a266c2a367d9eb9"
+    "content_hash": "fa57d43a7ab2028e5959149bb3385108"
   },
   "assets/img/banners/2025-10-08-regex-or-operator-splits-pattern-left-or-right-unless-constrained.png": {
     "content_hash": "d7188fb841aeb070d18575fca1843dcb"

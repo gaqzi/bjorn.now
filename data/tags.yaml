@@ -110,6 +110,11 @@ shell-scripting:
   type: concept
   description: Using various shell to script your day-to-day, likely a lot of bash or sh
 
+web-dev:
+  display: Web dev
+  type: concept
+  description: Building for the web, HTML, CSS, browsers, and static sites
+
 which-role:
   display: Which role?
   type: concept

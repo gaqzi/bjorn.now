@@ -6,6 +6,7 @@ location: Sweden
 title: Hugo's resources.Get only finds files in assets/, not static/
 tags:
   - hugo
+  - web-dev
 daily: ['2025-10-08']
 series: []
 ---

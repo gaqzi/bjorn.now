@@ -6,6 +6,7 @@ location: Sweden
 title: 'Use :focus-visible instead of :focus, because it will only show when helpful'
 tags:
   - css
+  - web-dev
 daily: ['2025-09-30']
 series: []
 ---
