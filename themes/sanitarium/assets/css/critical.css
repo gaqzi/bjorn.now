@@ -266,9 +266,9 @@ blockquote {
     .sidebar-menu {
         display: block;
         position: absolute;
-        left: calc(-110px);
+        left: calc(-116px);
         right: auto;
-        width: 90px;
+        width: 84px;
         border: none;
         box-shadow: none;
         height: auto;

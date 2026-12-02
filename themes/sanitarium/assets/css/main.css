@@ -1509,9 +1509,9 @@ dfn {
         position: absolute; /* Position relative to main element */
         transform: translateX(0);
         /* Position to the left of main content area */
-        left: calc(-110px); /* Position to left of main content with gap */
+        left: calc(-116px); /* Position to left of main content with gap */
         right: auto; /* Override the mobile right positioning */
-        width: 90px; /* Narrower width for better alignment */
+        width: 84px; /* Narrower width for better alignment */
         /* Clean floating appearance - no borders or shadows */
         border: none;
         box-shadow: none;
