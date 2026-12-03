@@ -39,7 +39,7 @@ Kinda like how cars 'zipper together' when two roads merge into one, but much cl
 ## Reflect on noticing or perception
 > Step back and reflect. Write down some thoughts about what this means about our noticing or perception and understanding.
 
-Spontaneously, I probably overvalue '_really getting something_' compared to how much you can get by just being able to use _wave hand around_ it. Then, on the other hand, I've also learned that I have to be selective about where I put my energy. For example, I'm content knowing how to drive a car, and I don't care to be a mechanic. 
+Spontaneously, I probably overvalue '_really getting something_' compared to how much you can get by just being able to _wave hand around_ use it. Then, on the other hand, I've also learned that I have to be selective about where I put my energy. For example, I'm content knowing how to drive a car, and I don't care to be a mechanic.
 
 'Magic' stops being magic when it becomes mundane. Similar to how I never think about how I can power all my electrical things ([it's connected to the wall](https://www.youtube.com/watch?v=BVxOb8-d7Ic)) or just how much complexity that goes into everything we do and use, and we just decide what we want to be good at. And often we get snooty about how others don't know the exact thing I happen to know. That's **obviously** base info that everyone needs to have.
 
