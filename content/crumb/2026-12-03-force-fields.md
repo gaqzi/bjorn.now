@@ -1,7 +1,7 @@
 ---
 authors: ['björn']
 date: '2026-12-03T12:30:52+01:00'
-lastmod: '2026-12-03T12:30:52+01:00'
+lastmod: '2026-12-03T12:43:20+01:00'
 location: Sweden
 title: 'Force fields'
 subtitle: 'Advent of System Seeing, day 3'
@@ -73,7 +73,9 @@ I also caught myself really wondering about definitions and had to sort myself o
 The format with nested bullets is also 100% how I think, because I'm a big fan of outliners ([Roam Research](https://roamresearch.com) in my case) and being able to hide complexity behind a bullet covers my need to explain everything where I think it belongs. 😅
 (any suggestions for how to do that well on a blog are appreciated)
 
-I ended up drawing an arbitrary line between for/against and driving/restraining that was something like simple vs. abstract/second-order effects. No idea if that's the way or if I even succeeded. But that's how I selected what went where.
+I ended up drawing an arbitrary line between for/against and driving/restraining that was something like simple vs. abstract/second-order effects. No idea if that's the way or if I even succeeded. But that's how I selected what went where. 
+
+I think having multiple aspects to consider, even if they're very similar, is useful, because the frame forces me down different paths as I try to answer them. My template for reflecting is also like that, since I noticed I captured more varied thoughts that way.
 
 I feel there are a lot more social forces at play and I really wonder how we'll have to change as a society if we continue to use agents/AI, especially for programmers.
 
