@@ -9,7 +9,7 @@ tags: []
 daily: ['2026-12-02']
 series: ['advent-of-system-seeing']
 ---
-Here we go, day 2 of #AdventOfSystemSeeing. See the [prompt and context from Ruth](https://www.ruthmalan.com/Advent/2026/Day2.html).
+Here we go, day 2 of [#AdventOfSystemSeeing](https://mastodon.social/tags/AdventOfSystemSeeing). See the [prompt and context from Ruth](https://www.ruthmalan.com/Advent/2026/Day2.html).
 
 <!--more-->
 ## Uses of a zipper

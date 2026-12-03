@@ -9,7 +9,7 @@ tags: []
 daily: ['2026-12-03']
 series: ['advent-of-system-seeing']
 ---
-Continuing #AdventOfSystemSeeing and mapping forces for the adoption of coding agents. See the [prompt and context at Ruth's blog.](https://www.ruthmalan.com/Advent/2026/Day3.html)
+Continuing [#AdventOfSystemSeeing](https://mastodon.social/tags/AdventOfSystemSeeing) and mapping forces for the adoption of coding agents. See the [prompt and context at Ruth's blog.](https://www.ruthmalan.com/Advent/2026/Day3.html)
 
 Immediately looking I don't feel that I fully grok the idea, I haven't seen this before and I have no priors. So I get caught up in "what does this even mean?" So that I can be sure I 'do it correct.'
 
