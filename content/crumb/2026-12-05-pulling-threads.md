@@ -94,7 +94,7 @@ BUT, I feel I have an outline. The outline has been condensed from all the text.
 
 ## Final thoughts
 
-Focusing on trying to condense while still keeping it expressive to others feels really useful. I have mostly done this as presentations in the past, which has some element of more visual storytelling. And the most common feedback on blogging has been that I really could do with more visuals.
+Focusing on trying to condense while still keeping it expressive to others feels really useful. I have mostly done this [as presentations](http://speakerdeck.com/gaqzi/) in the past, which has some element of more visual storytelling. And the most common feedback on blogging has been that I really could do with more visuals.
 
 I'm a bit late at the exercise today because my niece was staying over. Yesterday we went and had sushi, and she had to explore more types of fish than salmon and shrimp, which was a mixed bag for her. So many weird flavors. 😁
 
