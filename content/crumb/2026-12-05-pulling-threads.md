@@ -17,7 +17,7 @@ I started by looking over some of the references to get a feel for zines, becaus
 
 > We’re going to storyboard out just pages 2-3 (counting the front cover as page 1). The real work on pages 2-3 will happen on Day 6. For today, draft ideas in your Advent(ure) notebook.  
 > […]  
-> So, draft some ideas? About?  We’re creating a zine to share our learning adventure.  Reflect back. Draw out some key ideas from the past few days, and start to shape them into a focus and a narrative.
+> So, draft some ideas? About?  We’re creating a zine to share our learning adventure.  Reflect back. Draw out some key ideas from the past few days, and start to shape them into a focus and a narrative.  
 > […]  
 > I know. The big hurdle is starting to shape ideas. So. Start in your adventure notebook just jotting ideas from the past few days down, and think about what you’d like to draw out, to remind yourself of key insights, or fundamentals you think would help others. etc.
 >
