@@ -149,3 +149,90 @@ describe('telegram channel', () => {
         assert.strictEqual(actual, 'hello world, and then some!')
     })
 })
+
+/**
+ * A fake RSS item for a scrap
+ * @param overrides
+ */
+function scrap(overrides = {}) {
+    return item(Object.assign({
+        link: 'https://example.com/scrap/hello-world/?utm_medium=feed',
+        'content:encoded': '<p>hello world, and then some!</p>',
+    }, overrides))
+}
+
+describe('telegram photo', () => {
+    let cases = [
+        {
+            name: 'a scrap without images has no photo',
+            item: scrap(),
+            expected: '',
+        },
+        {
+            name: 'a scrap with one image uses that image',
+            item: scrap({'content:encoded': '<img src="https://example.com/img/a.jpg" alt="First"><p>hi</p>'}),
+            expected: 'https://example.com/img/a.jpg',
+        },
+        {
+            name: 'a scrap with several images uses the first image',
+            item: scrap({'content:encoded': '<img src="https://example.com/img/a.jpg" alt="First"><img src="https://example.com/img/b.jpg" alt="Second"><p>hi</p>'}),
+            expected: 'https://example.com/img/a.jpg',
+        },
+        {
+            name: 'an HTML-escaped image URL is unescaped',
+            item: scrap({'content:encoded': '<img src="https://example.com/img/a.jpg?w=1&amp;h=2" alt="First">'}),
+            expected: 'https://example.com/img/a.jpg?w=1&h=2',
+        },
+        {
+            name: 'an inline image with a site-relative URL is not used, because Telegram cannot fetch it',
+            item: scrap({'content:encoded': '<p>hi <img src="/img/a.jpg" alt="First"></p>'}),
+            expected: '',
+        },
+        {
+            name: 'a post that is not a scrap has no photo, even with images',
+            item: item({'content:encoded': '<img src="https://example.com/img/a.jpg" alt="First"><p>hi</p>'}),
+            expected: '',
+        },
+    ]
+
+    for (const c of cases) {
+        test(c.name, () => {
+            assert.strictEqual(n8n.telegramPhoto(c.item), c.expected)
+        })
+    }
+})
+
+describe('telegram photo caption', () => {
+    let cases = [
+        {
+            name: 'the content is the caption',
+            item: scrap(),
+            expected: 'hello world, and then some!',
+        },
+        {
+            name: 'the notice for one image is removed',
+            item: scrap({content: '[1 image, see full post] hello world'}),
+            expected: 'hello world',
+        },
+        {
+            name: 'the notice for several images is removed',
+            item: scrap({content: '[3 images, see full post] hello world'}),
+            expected: 'hello world',
+        },
+    ]
+
+    for (const c of cases) {
+        test(c.name, () => {
+            assert.strictEqual(n8n.telegramPhotoCaption(c.item), c.expected)
+        })
+    }
+
+    test('a caption over 1024 chars is truncated with "… more" and a link to the post', () => {
+        let actual = n8n.telegramPhotoCaption(scrap({content: '[1 image, see full post] ' + 'word '.repeat(300)}))
+
+        assert.strictEqual(
+            actual,
+            'word '.repeat(191).trimEnd() + '\n… more\nhttps://example.com/scrap/hello-world/?utm_medium=telegram'
+        )
+    })
+})

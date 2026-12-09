@@ -82,9 +82,51 @@ let telegramChannel = (item) => {
 }
 //</EXTRACT:telegramChannel>
 
+//<EXTRACT:telegramPhoto>
+let telegramPhoto = (item) => {
+    if (!item.json.link.includes('/scrap/')) return '';
+
+    // The feed puts front matter images first in content:encoded as <img src="…"> with absolute URLs.
+    // Inline Markdown images have site-relative URLs that Telegram can't fetch, so they're skipped.
+    let match = (item.json['content:encoded'] || '').match(/<img src="(https?:\/\/[^"]+)"/);
+
+    return match ? match[1].replaceAll('&amp;', '&') : '';
+}
+//</EXTRACT:telegramPhoto>
+
+//<EXTRACT:telegramPhotoCaption>
+let telegramPhotoCaption = (item) => {
+    let msgLength = 1024, // Telegram's max caption length
+        link = item.json.link.replace('utm_medium=feed', 'utm_medium=telegram'),
+        truncateIndicator = '\n… more\n' + link;
+
+    let wordTruncate = (str, n) => {
+        if(str.length <= n) return str.trimEnd();
+        if(str[n] === ' ') return str.substring(0, n).trimEnd();
+
+        let ret = str.substring(0, n).trimEnd(),
+            i = ret.lastIndexOf(' ');
+
+        // when there are no spaces at all, just cut in the middle of the text.
+        if (i === -1) return ret;
+
+        return ret.substring(0, i).trimEnd();
+    }
+
+    // The feed's description starts with "[N image(s), see full post] ", which the photo replaces
+    let caption = item.json.content.replace(/^\[\d+ images?, see full post\] /, '').trimEnd();
+
+    if (caption.length <= msgLength) return caption;
+
+    return wordTruncate(caption, msgLength - truncateIndicator.length) + truncateIndicator;
+}
+//</EXTRACT:telegramPhotoCaption>
+
 module.exports = {
     bsky,
     bskyLinkCard,
     mastodon,
     telegramChannel,
+    telegramPhoto,
+    telegramPhotoCaption,
 }

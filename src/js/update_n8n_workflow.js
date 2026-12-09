@@ -12,6 +12,7 @@
  */
 
 import { fromFile } from './extract.js';
+import { withTelegramPhotoNodes, telegramHasPhotoNodeId, telegramPhotoNodeId } from './n8n.workflow.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -42,7 +43,9 @@ function extractCode(name) {
 const mastodonCode = extractCode('mastodon'),
     bskyCode = extractCode('bsky'),
     bskyLinkCardCode = extractCode('bskyLinkCard'),
-    telegramChannelCode = extractCode('telegramChannel');
+    telegramChannelCode = extractCode('telegramChannel'),
+    telegramPhotoCode = extractCode('telegramPhoto'),
+    telegramPhotoCaptionCode = extractCode('telegramPhotoCaption');
 
 // Transform the extracted code by stripping the 'let mastodon = ' prefix
 // to get just the arrow function: (item) => { ... }
@@ -50,14 +53,16 @@ const removePrefix = /^\s*let\s+[^=]+\s*=\s*/;
 const mastodonPost = mastodonCode.replace(removePrefix, '').trim(),
     bskyPost = bskyCode.replace(removePrefix, '').trim(),
     bskyLinkCard = bskyLinkCardCode.replace(removePrefix, '').trim(),
-    telegramChannel = telegramChannelCode.replace(removePrefix, '').trim();
+    telegramChannel = telegramChannelCode.replace(removePrefix, '').trim(),
+    telegramPhoto = telegramPhotoCode.replace(removePrefix, '').trim(),
+    telegramPhotoCaption = telegramPhotoCaptionCode.replace(removePrefix, '').trim();
 
 // Wrap the arrow function in the n8n expression format
 const n8nExpression = `={{ (${mastodonPost})($('RSS Feed Trigger').item) }}`;
 
 // Read and parse the workflow JSON
 const workflowContent = readFileSync(workflowPath, 'utf-8');
-const workflow = JSON.parse(workflowContent);
+const workflow = withTelegramPhotoNodes(JSON.parse(workflowContent));
 
 // Find and update the Mastodon node
 const mastodonNodeId = 'e1bd320b-1222-4324-9168-22372d2e667c',
@@ -65,7 +70,9 @@ const mastodonNodeId = 'e1bd320b-1222-4324-9168-22372d2e667c',
     telegramNodeId = `ea2afc1b-8446-40ae-a9f1-46f008d8a7a4`;
 let mastodonNodeFound = false,
     bskyNodeFound = false,
-    telegramNodeFound = false;
+    telegramNodeFound = false,
+    telegramHasPhotoNodeFound = false,
+    telegramPhotoNodeFound = false;
 
 if (workflow.nodes && Array.isArray(workflow.nodes)) {
     for (const node of workflow.nodes) {
@@ -98,20 +105,33 @@ if (workflow.nodes && Array.isArray(workflow.nodes)) {
 
                 telegramNodeFound = true;
                 break;
+            case telegramHasPhotoNodeId:
+                node.parameters.conditions.conditions[0].leftValue = `={{ (${telegramPhoto})($('RSS Feed Trigger').item) }}`;
+
+                telegramHasPhotoNodeFound = true;
+                break;
+            case telegramPhotoNodeId:
+                node.parameters.file = `={{ (${telegramPhoto})($('RSS Feed Trigger').item) }}`;
+                node.parameters.additionalFields.caption = `={{ (${telegramPhotoCaption})($('RSS Feed Trigger').item) }}`;
+
+                telegramPhotoNodeFound = true;
+                break;
         }
 
-        if (mastodonNodeFound && bskyNodeFound && telegramNodeFound) {
+        if (mastodonNodeFound && bskyNodeFound && telegramNodeFound && telegramHasPhotoNodeFound && telegramPhotoNodeFound) {
             break;
         }
     }
 }
 
-if (![bskyNodeFound, mastodonNodeFound, telegramNodeFound].every((x) => x)) {
+if (![bskyNodeFound, mastodonNodeFound, telegramNodeFound, telegramHasPhotoNodeFound, telegramPhotoNodeFound].every((x) => x)) {
     console.error(
         `Warning: all notes not found: ` +
         `mastodon node found=${mastodonNodeFound} (id=${mastodonNodeId}), ` +
         `bsky node found = ${ bskyNodeFound} (id=${bskyNodeId}), ` +
-        `telegram node found = ${telegramNodeFound} (id=${telegramNodeId})`
+        `telegram node found = ${telegramNodeFound} (id=${telegramNodeId}), ` +
+        `telegram has photo node found = ${telegramHasPhotoNodeFound} (id=${telegramHasPhotoNodeId}), ` +
+        `telegram photo node found = ${telegramPhotoNodeFound} (id=${telegramPhotoNodeId})`
     );
     process.exit(1);
 }
