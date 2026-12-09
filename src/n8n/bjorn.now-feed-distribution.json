@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T10:56:13.321Z",
+  "updatedAt": "2026-12-09T11:17:35.154Z",
   "createdAt": "2025-09-21T17:22:14.815Z",
   "id": "TCuBWAGiOB1WpXVy",
   "name": "bjorn.now feed distribution",
@@ -20,8 +20,8 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        224,
-        -128
+        448,
+        -224
       ],
       "id": "ea2afc1b-8446-40ae-a9f1-46f008d8a7a4",
       "name": "Send a text message",
@@ -104,6 +104,68 @@
       ],
       "id": "2ae36985-5ad6-4137-aae8-c61c5171a6cf",
       "name": "RSS Feed Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0a5958d2-0167-4eba-b007-e72ff1acb2e3",
+              "leftValue": "={{ ((item) => {\n    if (!item.json.link.includes('/scrap/')) return '';\n\n    // The feed puts front matter images first in content:encoded as <img src=\"…\"> with absolute URLs.\n    // Inline Markdown images have site-relative URLs that Telegram can't fetch, so they're skipped.\n    let match = (item.json['content:encoded'] || '').match(/<img src=\"(https?:\\/\\/[^\"]+)\"/);\n\n    return match ? match[1].replaceAll('&amp;', '&') : '';\n})($('RSS Feed Trigger').item) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -128
+      ],
+      "id": "fe3062f5-a129-4115-9fa5-38d7989e9bb4",
+      "name": "Scrap has a photo?"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "@BjornNow",
+        "file": "={{ ((item) => {\n    if (!item.json.link.includes('/scrap/')) return '';\n\n    // The feed puts front matter images first in content:encoded as <img src=\"…\"> with absolute URLs.\n    // Inline Markdown images have site-relative URLs that Telegram can't fetch, so they're skipped.\n    let match = (item.json['content:encoded'] || '').match(/<img src=\"(https?:\\/\\/[^\"]+)\"/);\n\n    return match ? match[1].replaceAll('&amp;', '&') : '';\n})($('RSS Feed Trigger').item) }}",
+        "additionalFields": {
+          "caption": "={{ ((item) => {\n    let msgLength = 1024, // Telegram's max caption length\n        link = item.json.link.replace('utm_medium=feed', 'utm_medium=telegram'),\n        truncateIndicator = '\\n… more\\n' + link;\n\n    let wordTruncate = (str, n) => {\n        if(str.length <= n) return str.trimEnd();\n        if(str[n] === ' ') return str.substring(0, n).trimEnd();\n\n        let ret = str.substring(0, n).trimEnd(),\n            i = ret.lastIndexOf(' ');\n\n        // when there are no spaces at all, just cut in the middle of the text.\n        if (i === -1) return ret;\n\n        return ret.substring(0, i).trimEnd();\n    }\n\n    // The feed's description starts with \"[N image(s), see full post] \", which the photo replaces\n    let caption = item.json.content.replace(/^\\[\\d+ images?, see full post\\] /, '').trimEnd();\n\n    if (caption.length <= msgLength) return caption;\n\n    return wordTruncate(caption, msgLength - truncateIndicator.length) + truncateIndicator;\n})($('RSS Feed Trigger').item) }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -28
+      ],
+      "id": "9a6825f5-4701-42dc-912b-8599da00b824",
+      "name": "Send a photo",
+      "webhookId": "e4c68f81-ed1a-41ca-8e72-6966e03fc956",
+      "retryOnFail": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "ykhFxvuVtnDVQnkd",
+          "name": "BjornNowBot"
+        }
+      },
+      "onError": "continueErrorOutput"
     }
   ],
   "connections": {
@@ -139,11 +201,35 @@
             "index": 0
           },
           {
+            "node": "Scrap has a photo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrap has a photo?": {
+      "main": [
+        [
+          {
+            "node": "Send a photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Send a text message",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Send a photo": {
+      "main": [
+        [],
+        []
       ]
     }
   },
@@ -184,36 +270,16 @@
       }
     ]
   },
-  "versionId": "6ac53d16-2f5b-48f3-867c-d162c200c5bb",
-  "activeVersionId": "435dbf7b-0240-4da9-8b5b-6e6cf032fc36",
-  "versionCounter": 73,
+  "versionId": "783cf5ab-83e7-4554-9514-0394fb7559a0",
+  "activeVersionId": "783cf5ab-83e7-4554-9514-0394fb7559a0",
+  "versionCounter": 74,
   "triggerCount": 1,
   "sourceWorkflowId": null,
-  "shared": [
-    {
-      "updatedAt": "2025-09-21T17:22:14.823Z",
-      "createdAt": "2025-09-21T17:22:14.823Z",
-      "role": "workflow:owner",
-      "workflowId": "TCuBWAGiOB1WpXVy",
-      "projectId": "PnKxgrRa4Ynyl6N7",
-      "project": {
-        "updatedAt": "2025-09-21T17:13:07.455Z",
-        "createdAt": "2025-09-21T17:05:27.774Z",
-        "id": "PnKxgrRa4Ynyl6N7",
-        "name": "Björn Andersson <ba@sanitarium.se>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "customTelemetryTags": [],
-        "creatorId": "d8859ca6-9575-4feb-ae71-e430a1e50f7e"
-      }
-    }
-  ],
   "tags": [],
   "activeVersion": {
-    "updatedAt": "2026-01-28T11:52:23.000Z",
-    "createdAt": "2026-01-10T13:38:28.628Z",
-    "versionId": "435dbf7b-0240-4da9-8b5b-6e6cf032fc36",
+    "updatedAt": "2026-12-09T11:17:35.159Z",
+    "createdAt": "2026-12-09T11:17:35.159Z",
+    "versionId": "783cf5ab-83e7-4554-9514-0394fb7559a0",
     "workflowId": "TCuBWAGiOB1WpXVy",
     "nodes": [
       {
@@ -229,8 +295,8 @@
         "type": "n8n-nodes-base.telegram",
         "typeVersion": 1.2,
         "position": [
-          224,
-          -128
+          448,
+          -224
         ],
         "id": "ea2afc1b-8446-40ae-a9f1-46f008d8a7a4",
         "name": "Send a text message",
@@ -313,6 +379,68 @@
         ],
         "id": "2ae36985-5ad6-4137-aae8-c61c5171a6cf",
         "name": "RSS Feed Trigger"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "0a5958d2-0167-4eba-b007-e72ff1acb2e3",
+                "leftValue": "={{ ((item) => {\n    if (!item.json.link.includes('/scrap/')) return '';\n\n    // The feed puts front matter images first in content:encoded as <img src=\"…\"> with absolute URLs.\n    // Inline Markdown images have site-relative URLs that Telegram can't fetch, so they're skipped.\n    let match = (item.json['content:encoded'] || '').match(/<img src=\"(https?:\\/\\/[^\"]+)\"/);\n\n    return match ? match[1].replaceAll('&amp;', '&') : '';\n})($('RSS Feed Trigger').item) }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "string",
+                  "operation": "notEmpty",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          224,
+          -128
+        ],
+        "id": "fe3062f5-a129-4115-9fa5-38d7989e9bb4",
+        "name": "Scrap has a photo?"
+      },
+      {
+        "parameters": {
+          "operation": "sendPhoto",
+          "chatId": "@BjornNow",
+          "file": "={{ ((item) => {\n    if (!item.json.link.includes('/scrap/')) return '';\n\n    // The feed puts front matter images first in content:encoded as <img src=\"…\"> with absolute URLs.\n    // Inline Markdown images have site-relative URLs that Telegram can't fetch, so they're skipped.\n    let match = (item.json['content:encoded'] || '').match(/<img src=\"(https?:\\/\\/[^\"]+)\"/);\n\n    return match ? match[1].replaceAll('&amp;', '&') : '';\n})($('RSS Feed Trigger').item) }}",
+          "additionalFields": {
+            "caption": "={{ ((item) => {\n    let msgLength = 1024, // Telegram's max caption length\n        link = item.json.link.replace('utm_medium=feed', 'utm_medium=telegram'),\n        truncateIndicator = '\\n… more\\n' + link;\n\n    let wordTruncate = (str, n) => {\n        if(str.length <= n) return str.trimEnd();\n        if(str[n] === ' ') return str.substring(0, n).trimEnd();\n\n        let ret = str.substring(0, n).trimEnd(),\n            i = ret.lastIndexOf(' ');\n\n        // when there are no spaces at all, just cut in the middle of the text.\n        if (i === -1) return ret;\n\n        return ret.substring(0, i).trimEnd();\n    }\n\n    // The feed's description starts with \"[N image(s), see full post] \", which the photo replaces\n    let caption = item.json.content.replace(/^\\[\\d+ images?, see full post\\] /, '').trimEnd();\n\n    if (caption.length <= msgLength) return caption;\n\n    return wordTruncate(caption, msgLength - truncateIndicator.length) + truncateIndicator;\n})($('RSS Feed Trigger').item) }}",
+            "parse_mode": "HTML"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          448,
+          -28
+        ],
+        "id": "9a6825f5-4701-42dc-912b-8599da00b824",
+        "name": "Send a photo",
+        "webhookId": "e4c68f81-ed1a-41ca-8e72-6966e03fc956",
+        "retryOnFail": false,
+        "credentials": {
+          "telegramApi": {
+            "id": "ykhFxvuVtnDVQnkd",
+            "name": "BjornNowBot"
+          }
+        },
+        "onError": "continueErrorOutput"
       }
     ],
     "connections": {
@@ -348,52 +476,42 @@
               "index": 0
             },
             {
+              "node": "Scrap has a photo?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Scrap has a photo?": {
+        "main": [
+          [
+            {
+              "node": "Send a photo",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
               "node": "Send a text message",
               "type": "main",
               "index": 0
             }
           ]
         ]
+      },
+      "Send a photo": {
+        "main": [
+          [],
+          []
+        ]
       }
     },
     "nodeGroups": [],
     "authors": "Björn Andersson",
-    "name": "Version 435dbf7b",
-    "description": "",
-    "autosaved": false,
-    "workflowPublishHistory": [
-      {
-        "createdAt": "2026-01-28T11:52:23.495Z",
-        "id": 13,
-        "workflowId": "TCuBWAGiOB1WpXVy",
-        "versionId": "435dbf7b-0240-4da9-8b5b-6e6cf032fc36",
-        "event": "activated",
-        "userId": "d8859ca6-9575-4feb-ae71-e430a1e50f7e"
-      },
-      {
-        "createdAt": "2026-12-09T10:55:56.906Z",
-        "id": 19,
-        "workflowId": "TCuBWAGiOB1WpXVy",
-        "versionId": "435dbf7b-0240-4da9-8b5b-6e6cf032fc36",
-        "event": "activated",
-        "userId": "d8859ca6-9575-4feb-ae71-e430a1e50f7e"
-      },
-      {
-        "createdAt": "2026-01-28T11:40:49.402Z",
-        "id": 7,
-        "workflowId": "TCuBWAGiOB1WpXVy",
-        "versionId": "435dbf7b-0240-4da9-8b5b-6e6cf032fc36",
-        "event": "deactivated",
-        "userId": "d8859ca6-9575-4feb-ae71-e430a1e50f7e"
-      },
-      {
-        "createdAt": "2026-12-09T10:55:56.669Z",
-        "id": 18,
-        "workflowId": "TCuBWAGiOB1WpXVy",
-        "versionId": "435dbf7b-0240-4da9-8b5b-6e6cf032fc36",
-        "event": "deactivated",
-        "userId": "d8859ca6-9575-4feb-ae71-e430a1e50f7e"
-      }
-    ]
+    "name": null,
+    "description": null,
+    "autosaved": false
   }
 }

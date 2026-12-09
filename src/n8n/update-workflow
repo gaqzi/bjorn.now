@@ -37,7 +37,7 @@ if [ "$localVersion" != "$serverVersion" ]; then
 fi
 
 # The API's PUT rejects settings keys it doesn't know, even ones its own GET
-# returns (like binaryMode), so only send the keys in the API's
+# returns (older versions did for binaryMode), so only send the keys in the API's
 # workflowSettings schema: see ${N8N_HOST}/api/v1/openapi.yml
 response=$(mktemp)
 trap 'rm -f "$response"' EXIT
@@ -49,8 +49,10 @@ jq '{
       settings: (.settings | with_entries(select(.key | IN(
         "saveExecutionProgress", "saveManualExecutions", "saveDataErrorExecution",
         "saveDataSuccessExecution", "executionTimeout", "errorWorkflow", "timezone",
-        "executionOrder", "callerPolicy", "callerIds", "timeSavedPerExecution",
-        "availableInMCP", "customTelemetryTags"
+        "executionOrder", "binaryMode", "engineType", "callerPolicy", "callerIds",
+        "timeSavedMode", "timeSavedPerExecution", "redactionPolicy",
+        "redactCallerExecutions", "availableInMCP", "customTelemetryTags",
+        "credentialResolverId"
       ))))
     }' "$1" | \
   curl -s --fail-with-body -X PUT "${N8N_HOST}/api/v1/workflows/${workflow_id}" \
