@@ -5,13 +5,15 @@
 : ${HUGO_VERSION:=$1}
 
 if [ -z "$HUGO_VERSION" ]; then
-  HUGO_VERSION="latest"
+  ASDF_HUGO_VERSION="latest:extended"
+else
+  ASDF_HUGO_VERSION="extended-$HUGO_VERSION"
 fi
 
 ## Set to the specified extended version, latest if none specified on the cli
-asdf install gohugo "extended_$HUGO_VERSION"
-asdf set gohugo "extended_$HUGO_VERSION"
-HUGO_VERSION=$(grep gohugo .tool-versions | cut -d' ' -f 2 | sed 's/extended_//')
+asdf install hugo "$ASDF_HUGO_VERSION"
+asdf set hugo "$ASDF_HUGO_VERSION"
+HUGO_VERSION=$(grep '^hugo' .tool-versions | cut -d' ' -f 2 | sed 's/^extended-//')
 
 ## Update Github Actions (using exts- prefix for extended version)
 sed -i '' -E "s/hugomods\/hugo:(exts-)?[0-9.]+/hugomods\/hugo:exts-$HUGO_VERSION/" .github/workflows/build.yml

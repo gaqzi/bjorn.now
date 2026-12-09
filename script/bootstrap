@@ -97,7 +97,7 @@ function isClaudeCodeWeb() {
 }
 
 function installHugoDirectly() {
-  local hugo_version=$(grep '^gohugo' .tool-versions | awk '{print $2}')
+  local hugo_version=$(grep '^hugo' .tool-versions | awk '{print $2}' | sed 's/^extended-//')
   local install_dir="$HOME/.local/bin"
 
   # Detect architecture
@@ -472,7 +472,12 @@ installUv &&
   uv sync --group dev || exit 1
 
 log_info "Installing Playwright browsers for OG image generation"
-uv run playwright install chromium || exit 1
+if [[ "$OS_TYPE" == "linux" ]]; then
+  # --with-deps also installs the system libraries Chromium needs (uses sudo)
+  uv run playwright install --with-deps chromium || exit 1
+else
+  uv run playwright install chromium || exit 1
+fi
 
 log_info "Installing xsv for CSV processing"
 installXsv

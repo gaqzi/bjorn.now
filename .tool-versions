@@ -1,3 +1,4 @@
-gohugo extended_0.152.2
-python 3.13.5t
+hugo extended-0.152.2
+python 3.13.5
 nodejs 24.8.0
+uv 0.11.20
