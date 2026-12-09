@@ -12,7 +12,6 @@
  */
 
 import { fromFile } from './extract.js';
-import { withTelegramPhotoNodes, telegramHasPhotoNodeId, telegramPhotoNodeId } from './n8n.workflow.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -62,12 +61,14 @@ const n8nExpression = `={{ (${mastodonPost})($('RSS Feed Trigger').item) }}`;
 
 // Read and parse the workflow JSON
 const workflowContent = readFileSync(workflowPath, 'utf-8');
-const workflow = withTelegramPhotoNodes(JSON.parse(workflowContent));
+const workflow = JSON.parse(workflowContent);
 
 // Find and update the Mastodon node
 const mastodonNodeId = 'e1bd320b-1222-4324-9168-22372d2e667c',
     bskyNodeId = `73f029c7-e8a0-43b0-8bf8-e3be9a09f7d6`,
-    telegramNodeId = `ea2afc1b-8446-40ae-a9f1-46f008d8a7a4`;
+    telegramNodeId = `ea2afc1b-8446-40ae-a9f1-46f008d8a7a4`,
+    telegramHasPhotoNodeId = `fe3062f5-a129-4115-9fa5-38d7989e9bb4`,
+    telegramPhotoNodeId = `9a6825f5-4701-42dc-912b-8599da00b824`;
 let mastodonNodeFound = false,
     bskyNodeFound = false,
     telegramNodeFound = false,
