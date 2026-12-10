@@ -15,6 +15,8 @@ I chose [Entropy](https://spinweaveandcut.com/wp-content/uploads/2015/10/Sousani
 
 <!--more-->
 
+> Study your chosen page and write notes — on the page if you have access to a printer (and size the image to give margin for notes). Take the full 15-20 minutes, so you push yourself to notice more and then more. Focus on the meaning. The systems or systems implications (Entropy or Behind a cuppa tea), and/or what you learn about system seeing (Weaving perspectives). And focus on how it is communicated and conveyed. The interactions (words and image, flow, meaning, etc.).  How it draws your attention. What you notice and become interested in, and where you go with that. What connections you make and draw in.
+
 I haven't done this before with any art. I may have stopped and looked at a painting or photo for a minute or two, but never gone really in-depth. I enjoy people nerding out about things and because of that I have watched a lot of video essays about filmmaking, and I imagine a lot of what I'll be doing for the coming 15-20m is what they go through to do those essays.
 
 ## Rambling exploration
@@ -45,7 +47,7 @@ This feels like it's about externality. Something outside the fixed/unmoving to 
 
 > Your coffee will grow cold / As will the universe
 
-To me this feels somewhat connected to motivation. It's about energy that has been infused into something (heat into coffee/universe) and as long as it's not replenished it will diminish since it'll try to convince all the cold parts to stay warm. Or, like me, trying to convince people that writing tests first **is** very different from wiping your ass before you poop.{{< sidenote >}}The slightly cleaner version of an [Arne Anka](https://www.lysator.liu.se/~mosh/arne/arne01.gif) quote: "Att tänka sej för innan man talar är som att torka sej i röven innan man skiter…" or "To think before you speak is like wiping your ass before you shit…"{{< /sidenote >}} It's about design! About knowing what you want!
+To me this feels somewhat connected to motivation. It's about energy that has been infused into something (heat into coffee/universe) and as long as it's not replenished it will diminish since it'll try to convince all the cold parts to stay warm. Or, like me, trying to convince people that writing tests first **is** very different from wiping your ass before you poop.{{< sidenote >}}The slightly cleaner version of an [Arne Anka](https://www.lysator.liu.se/~mosh/arne/arne01.gif) quote: "Att tänka sej för innan man talar är som att torka sej i röven innan man skiter…" or "To think before you speak is like wiping your ass before you take a shit…"{{< /sidenote >}} It's about design! About knowing what you want!
 
 ## Tying together
 
