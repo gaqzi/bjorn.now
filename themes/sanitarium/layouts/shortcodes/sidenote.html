@@ -6,8 +6,8 @@
 
   The number in the text is inline text so it never wraps away from the word
   before it; the button is laid over it rather than being an inline-block in
-  the line.
+  the line. The #n at the start of the note links to it, like a footnote.
 */ -}}
 {{- $id := printf "sn-%s-%d" (substr (md5 .Page.RelPermalink) 0 8) .Ordinal -}}
-<span class="sidenote-number"><button type="button" class="sidenote-toggle" aria-label="Note" aria-expanded="false" aria-controls="{{ $id }}"></button></span><span class="sidenote" id="{{ $id }}" role="note" hidden>{{ .Inner | .Page.RenderString }}</span>
+<span class="sidenote-number"><button type="button" class="sidenote-toggle" aria-label="Note" aria-expanded="false" aria-controls="{{ $id }}"></button></span><span class="sidenote" id="{{ $id }}" role="note" hidden><a class="sidenote-link" href="#{{ $id }}" aria-label="Direct link to this note"><span aria-hidden="true"></span></a> {{ .Inner | .Page.RenderString }}</span>
 {{- /* trailing newline */ -}}

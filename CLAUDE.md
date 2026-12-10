@@ -25,7 +25,7 @@
 
 ### Sidenotes
 - `{{< sidenote >}}Markdown note{{< /sidenote >}}` right after the word it annotates, with no space before it
-- Wide screens show notes in the right margin; on narrower ones the number expands the note inline (several can be open, and find-in-page opens them); feeds get `(note)` inline
+- Wide screens show notes in the right margin; on narrower ones the number expands the note inline (several can be open, and find-in-page opens them); the `#n` starting each note links to it; feeds get `(note)` inline
 - Files: `shortcodes/sidenote.html` (web), `shortcodes/sidenote.rss.xml` (feed), the sidenote sections of `critical.css` (layout) and `main.css`, and the toggle in `main.js`
 - Keep notes short: they're narrow in the margin
 

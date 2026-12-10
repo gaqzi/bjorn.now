@@ -51,6 +51,7 @@ class Sidenote:
     html: str
     number_controls_it: bool
     starts_hidden: bool
+    links_to_itself: bool
 
 
 def sidenote(**overrides) -> Sidenote:
@@ -58,6 +59,7 @@ def sidenote(**overrides) -> Sidenote:
         html="Its own note.",
         number_controls_it=True,
         starts_hidden=True,
+        links_to_itself=True,
     )
     return replace(clean, **overrides)
 
@@ -75,11 +77,13 @@ def sidenotes_on(page: Path) -> list[Sidenote]:
     for number in soup.select(".sidenote-number"):
         toggle = number.select_one(".sidenote-toggle")
         note = number.find_next_sibling(class_="sidenote")
+        link = note.select_one(".sidenote-link").extract()
         found.append(
             Sidenote(
-                html=note.decode_contents(),
+                html=note.decode_contents().strip(),
                 number_controls_it=soup.find(id=toggle["aria-controls"]) is note,
                 starts_hidden=note.has_attr("hidden"),
+                links_to_itself=link["href"] == f"#{note['id']}",
             )
         )
     return found

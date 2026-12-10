@@ -1611,11 +1611,12 @@ dfn {
     }
 }
 
-.sidenote-number:has(.sidenote-toggle:hover) {
+.sidenote-number:has(.sidenote-toggle:hover),
+.sidenote-link:hover {
     text-decoration: underline;
 }
 
-.sidenote-toggle {
+.sidenote-toggle, .sidenote-link {
     &:focus-visible {
         outline: 2px solid var(--main-accent-color);
         outline-offset: 1px;

@@ -360,7 +360,8 @@ article {
     }
 }
 
-.sidenote-number::before {
+.sidenote-number::before,
+.sidenote-link span::before {
     font-family: var(--system-sans);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -389,6 +390,14 @@ blockquote .sidenote {
     color: var(--text-meta-color);
     font-size: 0.9rem;
     line-height: 1.4;
+
+    & .sidenote-link {
+        text-decoration: none;
+
+        & span::before {
+            content: "#" counter(sidenote);
+        }
+    }
 
     & a {
         text-decoration-thickness: 1px;
