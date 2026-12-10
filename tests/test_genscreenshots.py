@@ -6,6 +6,7 @@ Tests pure logic without requiring Hugo or Playwright:
 - Mode selection (template vs page)
 - Banner path derivation
 - Cache hit/miss logic and what a banner hash covers
+- Font checks (designed vs fallback fonts)
 - Front matter filtering (custom images, drafts)
 - Section auto-discovery
 - Staged file parsing
@@ -23,6 +24,7 @@ from genscreenshots import (
     banner_hash,
     check_cache,
     discover_sections,
+    font_mismatches,
     parse_hugo_list,
     parse_staged_files,
     should_skip,
@@ -299,6 +301,60 @@ class TestBannerHash:
         after = banner_hash(ScreenshotMode.PAGE, post(), "edited body")
 
         assert after != before
+
+
+def wanted_fonts() -> dict[str, str]:
+    return {"h1.title": "Avenir", "p.subtitle": "Charter"}
+
+
+def rendered(**overrides) -> dict[str, list[str]]:
+    return {"h1.title": ["Avenir"], "p.subtitle": ["Charter"], **overrides}
+
+
+class TestFontMismatches:
+    """A banner is only written when it renders with its designed fonts."""
+
+    def test_no_mismatches_when_rendered_with_designed_fonts(self):
+        assert font_mismatches(wanted_fonts(), rendered()) == []
+
+    @pytest.mark.parametrize(
+        "fonts, want",
+        [
+            pytest.param(
+                rendered(**{"h1.title": ["DejaVu Sans"]}),
+                ["h1.title wants Avenir, rendered with DejaVu Sans"],
+                id="fallback sans for the title",
+            ),
+            pytest.param(
+                rendered(**{"p.subtitle": ["Bitstream Charter"]}),
+                ["p.subtitle wants Charter, rendered with Bitstream Charter"],
+                id="similar but different family is a mismatch",
+            ),
+            pytest.param(
+                rendered(**{"h1.title": []}),
+                ["h1.title wants Avenir, rendered with nothing"],
+                id="no fonts reported",
+            ),
+        ],
+    )
+    def test_reports_each_selector_without_its_font(self, fonts, want):
+        assert font_mismatches(wanted_fonts(), fonts) == want
+
+    def test_family_name_with_weight_suffix_matches(self):
+        assert (
+            font_mismatches(wanted_fonts(), rendered(**{"h1.title": ["Avenir Heavy"]}))
+            == []
+        )
+
+    def test_fallback_for_some_glyphs_still_matches(self):
+        fonts = rendered(**{"h1.title": ["Avenir", "Noto Color Emoji"]})
+
+        assert font_mismatches(wanted_fonts(), fonts) == []
+
+    def test_selector_matching_no_element_is_not_checked(self):
+        fonts = {"h1.title": ["Avenir"]}
+
+        assert font_mismatches(wanted_fonts(), fonts) == []
 
 
 class TestDiscoverSections:

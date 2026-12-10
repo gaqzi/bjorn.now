@@ -75,6 +75,7 @@ body { overflow: hidden !important; }
 BRANDING_JS = """
 (() => {
     const el = document.createElement('div');
+    el.id = 'og-branding';
     el.textContent = 'bjorn.now';
     el.style.cssText = `
         position: fixed; top: 0; left: 0; right: 0;
@@ -172,6 +173,41 @@ def banner_hash(mode: ScreenshotMode, front_matter: dict, file_text: str) -> str
     return hashlib.md5(
         json.dumps(shown, sort_keys=True, default=str).encode()
     ).hexdigest()
+
+
+# The fonts each mode is designed around, as {selector: family}. A banner
+# rendered without them (missing fonts on Linux) looks completely different.
+EXPECTED_FONTS = {
+    ScreenshotMode.TEMPLATE: {
+        "h1.title": "Avenir",
+        "p.subtitle": "Charter",
+    },
+    ScreenshotMode.PAGE: {
+        "#og-branding": "Avenir",
+        "main p": "Charter",
+    },
+}
+
+
+def font_mismatches(
+    expected: dict[str, str], rendered: dict[str, list[str]]
+) -> list[str]:
+    """Describe each selector whose rendered fonts lack the expected family.
+
+    `rendered` maps a selector to the families Chromium used for it; a
+    selector absent from `rendered` matched no element and is not checked.
+    """
+    problems = []
+    for selector, family in expected.items():
+        if selector not in rendered:
+            continue
+        used = rendered[selector]
+        # Prefix match: some systems report a weight in the family name
+        if not any(name.startswith(family) for name in used):
+            problems.append(
+                f"{selector} wants {family}, rendered with {', '.join(used) or 'nothing'}"
+            )
+    return problems
 
 
 def discover_sections(content_dir: Path) -> list[str]:
@@ -315,13 +351,37 @@ def start_hugo(project_root: Path, port: int) -> subprocess.Popen:
     raise RuntimeError("Hugo did not become ready within 30 seconds")
 
 
+def rendered_fonts(page, selectors) -> dict[str, list[str]]:
+    """Ask Chromium which font families it used for the first element
+    matching each selector. Selectors matching nothing are left out."""
+    cdp = page.context.new_cdp_session(page)
+    try:
+        cdp.send("DOM.enable")
+        cdp.send("CSS.enable")
+        root = cdp.send("DOM.getDocument")["root"]["nodeId"]
+        result = {}
+        for selector in selectors:
+            node = cdp.send("DOM.querySelector", {"nodeId": root, "selector": selector})
+            if not node.get("nodeId"):
+                continue
+            fonts = cdp.send("CSS.getPlatformFontsForNode", {"nodeId": node["nodeId"]})
+            result[selector] = [f["familyName"] for f in fonts["fonts"]]
+        return result
+    finally:
+        cdp.detach()
+
+
 def take_screenshot(
     page,
     url: str,
     output_path: Path,
     mode: ScreenshotMode,
-) -> None:
-    """Navigate to URL and take a screenshot with Playwright."""
+) -> list[str]:
+    """Navigate to URL and take a screenshot with Playwright.
+
+    Returns the font mismatches found. When there are any, no screenshot
+    is written.
+    """
     page.goto(url, wait_until="networkidle")
 
     if mode == ScreenshotMode.TEMPLATE:
@@ -333,8 +393,14 @@ def take_screenshot(
         page.evaluate(BRANDING_JS)
         page.wait_for_timeout(100)
 
+    expected = EXPECTED_FONTS[mode]
+    problems = font_mismatches(expected, rendered_fonts(page, expected))
+    if problems:
+        return problems
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     page.screenshot(path=str(output_path))
+    return []
 
 
 def generate_all(args):
@@ -427,6 +493,7 @@ def generate_all(args):
             page = context.new_page()
 
             generated_banners = []
+            font_skipped = []
             for cf, content_hash, banner_path in to_generate:
                 url_path = url_map.get(str(cf.path))
                 if not url_path:
@@ -444,9 +511,16 @@ def generate_all(args):
                 print(f"  [{mode.value}] {cf.path} -> {banner_path}")
 
                 try:
-                    take_screenshot(page, full_url, abs_banner, mode)
+                    problems = take_screenshot(page, full_url, abs_banner, mode)
                 except Exception as e:
                     print(f"  Error screenshotting {cf.path}: {e}")
+                    continue
+
+                if problems:
+                    print(f"  Skipped {banner_path}, the banner fonts are missing:")
+                    for problem in problems:
+                        print(f"    {problem}")
+                    font_skipped.append(banner_path)
                     continue
 
                 # Update cache
@@ -477,6 +551,13 @@ def generate_all(args):
                 check=True,
             )
             print(f"Auto-staged {len(generated_banners)} banner(s) and cache file.")
+
+        if font_skipped:
+            print(
+                f"\nWARNING: left {len(font_skipped)} banner(s) out of date because\n"
+                "this machine lacks the banner fonts. Regenerate them on the Mac\n"
+                "with script/genscreenshots.py."
+            )
 
         print(f"Done. Generated {len(generated_banners)} banner(s).")
         return 0
