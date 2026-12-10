@@ -555,8 +555,9 @@ def generate_all(args):
         if font_skipped:
             print(
                 f"\nWARNING: left {len(font_skipped)} banner(s) out of date because\n"
-                "this machine lacks the banner fonts. Regenerate them on the Mac\n"
-                "with script/genscreenshots.py."
+                "this machine lacks the banner fonts. Install them with\n"
+                "script/banner-fonts, or regenerate them on the Mac with\n"
+                "script/genscreenshots.py."
             )
 
         print(f"Done. Generated {len(generated_banners)} banner(s).")

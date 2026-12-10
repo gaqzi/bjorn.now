@@ -1,0 +1,131 @@
+#!/usr/bin/env -S uv run python3
+"""
+Copy the banner fonts from a Mac to Linux, so OG banners render the same.
+
+Banners are designed around macOS fonts: Avenir for titles and Charter for
+text, with Menlo for code in page-mode screenshots. Linux has none of them
+(its Bitstream Charter is Type1, which Chromium can't use), so Chromium
+falls back to Liberation Sans/Serif and the banner looks nothing alike.
+script/genscreenshots.py refuses to write a banner in that state.
+
+Steps:
+  1. On the Mac:   script/banner-fonts export ~/banner-fonts
+  2. Copy it over: scp -r ~/banner-fonts linux-host:
+  3. On Linux:     script/banner-fonts install ~/banner-fonts
+  4. Either:       script/banner-fonts check
+
+The fonts are licensed with macOS; this is for your own machines only.
+Don't commit them to the repo.
+"""
+
+import argparse
+import platform
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from genscreenshots import EXPECTED_FONTS, ScreenshotMode, font_mismatches, rendered_fonts
+
+FONT_FILES = ["Avenir.ttc", "Charter.ttc", "Menlo.ttc"]
+MAC_FONT_DIRS = [
+    Path("/System/Library/Fonts"),
+    Path("/System/Library/Fonts/Supplemental"),
+    Path("/Library/Fonts"),
+    Path.home() / "Library/Fonts",
+]
+LINUX_FONT_DIR = Path.home() / ".local/share/fonts/blog-banner"
+
+PROBE_HTML = """
+<style>
+  h1 { font: 800 60px Avenir, Montserrat, Corbel, 'URW Gothic', sans-serif; }
+  p { font: 28px Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif; }
+</style>
+<h1 class="title">Slow looking</h1>
+<p class="subtitle">Seeing what the system does</p>
+"""
+
+
+def export(dest: Path) -> int:
+    if platform.system() != "Darwin":
+        print("export reads the fonts that ship with macOS: run it on the Mac.")
+        return 1
+    dest.mkdir(parents=True, exist_ok=True)
+    missing = []
+    for name in FONT_FILES:
+        found = next((d / name for d in MAC_FONT_DIRS if (d / name).exists()), None)
+        if not found:
+            missing.append(name)
+            continue
+        shutil.copyfile(found, dest / name)
+        print(f"Copied {found} -> {dest / name}")
+    if missing:
+        print(f"Not found: {', '.join(missing)}. Look for them in Font Book")
+        print("(right-click a font, Show in Finder) and copy them by hand.")
+        return 1
+    return 0
+
+
+def install(src: Path) -> int:
+    if platform.system() == "Darwin":
+        print("install is for Linux: the Mac already has these fonts.")
+        return 1
+    files = [p for p in src.iterdir() if p.suffix.lower() in (".ttc", ".ttf", ".otf")]
+    if not files:
+        print(f"No font files in {src}")
+        return 1
+    LINUX_FONT_DIR.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        shutil.copyfile(f, LINUX_FONT_DIR / f.name)
+        print(f"Installed {LINUX_FONT_DIR / f.name}")
+    subprocess.run(["fc-cache", "-f", str(LINUX_FONT_DIR)], check=True)
+    return check()
+
+
+def check() -> int:
+    """Render the banner's font stacks in Playwright's Chromium, as
+    genscreenshots does, and report what it picked."""
+    from playwright.sync_api import sync_playwright
+
+    expected = EXPECTED_FONTS[ScreenshotMode.TEMPLATE]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page()
+        page.set_content(PROBE_HTML)
+        fonts = rendered_fonts(page, expected)
+        browser.close()
+
+    for selector, families in fonts.items():
+        print(f"{selector}: {', '.join(families)}")
+    problems = font_mismatches(expected, fonts)
+    if problems:
+        print("\nBanner fonts missing:")
+        for problem in problems:
+            print(f"  {problem}")
+        return 1
+    print("\nBanner fonts OK.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("export", help="On the Mac: copy the banner fonts to DEST")
+    p.add_argument("dest", type=Path)
+    p = sub.add_parser("install", help="On Linux: install the fonts in SRC for your user")
+    p.add_argument("src", type=Path)
+    sub.add_parser("check", help="Report which fonts Chromium uses for banners")
+    args = parser.parse_args()
+
+    if args.command == "export":
+        return export(args.dest.expanduser())
+    if args.command == "install":
+        return install(args.src.expanduser())
+    return check()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
