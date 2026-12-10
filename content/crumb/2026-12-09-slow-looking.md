@@ -45,7 +45,7 @@ This feels like it's about externality. Something outside the fixed/unmoving to 
 
 > Your coffee will grow cold / As will the universe
 
-To me this feels somewhat connected to motivation. It's about energy that has been infused into something (heat into coffee/universe) and as long as it's not replenished it will diminish since it'll try to convince all the cold parts to stay warm. Or, like me, trying to convince people that writing tests first **is** very different from wiping your ass before you poop.[^arne] It's about design! About knowing what you want!
+To me this feels somewhat connected to motivation. It's about energy that has been infused into something (heat into coffee/universe) and as long as it's not replenished it will diminish since it'll try to convince all the cold parts to stay warm. Or, like me, trying to convince people that writing tests first **is** very different from wiping your ass before you poop.{{< sidenote >}}The slightly cleaner version of an [Arne Anka](https://www.lysator.liu.se/~mosh/arne/arne01.gif) quote: "Att tänka sej för innan man talar är som att torka sej i röven innan man skiter…" or "To think before you speak is like wiping your ass before you shit…"{{< /sidenote >}} It's about design! About knowing what you want!
 
 ## Tying together
 
@@ -58,5 +58,3 @@ Fundamentally, the thing from reading this is… we can. Change is inevitable. T
 It's that old [Apple commercial](https://www.youtube.com/watch?v=-z4NS2zdrZc):
 
 > Because the people who are crazy enough to think they can change the world are the ones who do.
-
-[^arne]: The slightly cleaner version of an [Arne Anka](https://www.lysator.liu.se/~mosh/arne/arne01.gif) quote: "Att tänka sej för innan man talar är som att torka sej i röven innan man skiter…" or "To think before you speak is like wiping your ass before you shit…"
