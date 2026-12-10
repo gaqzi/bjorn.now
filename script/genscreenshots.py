@@ -146,20 +146,32 @@ def check_cache(
 ) -> bool:
     """Check if a banner is up-to-date in the cache.
 
-    Returns True if the cached hash matches and (optionally) the file exists.
+    Returns True if the cached hash (see banner_hash) matches and
+    (optionally) the file exists.
     """
     key = str(banner_path)
     entry = cache.get(key, {})
-    if entry.get("content_hash") != content_hash:
+    if entry.get("banner_hash") != content_hash:
         return False
     if check_file and not banner_path.exists():
         return False
     return True
 
 
-def calculate_content_hash(path: Path) -> str:
-    """Calculate MD5 hash of a file's content."""
-    return hashlib.md5(path.read_text().encode()).hexdigest()
+# Front matter fields the banner template renders. Only these change a
+# template-mode banner, so a body edit doesn't regenerate it.
+TEMPLATE_FIELDS = ("title", "subtitle", "language")
+
+
+def banner_hash(mode: ScreenshotMode, front_matter: dict, file_text: str) -> str:
+    """Hash of what a banner shows: its front matter fields in template
+    mode, the whole file in page mode (the screenshot is of the page)."""
+    if mode == ScreenshotMode.PAGE:
+        return hashlib.md5(file_text.encode()).hexdigest()
+    shown = {k: front_matter.get(k) for k in TEMPLATE_FIELDS}
+    return hashlib.md5(
+        json.dumps(shown, sort_keys=True, default=str).encode()
+    ).hexdigest()
 
 
 def discover_sections(content_dir: Path) -> list[str]:
@@ -378,7 +390,9 @@ def generate_all(args):
         if not source_path.exists():
             continue
 
-        content_hash = calculate_content_hash(source_path)
+        mode = ScreenshotMode.for_section(cf.section, banner_sections)
+        post = frontmatter.load(str(source_path))
+        content_hash = banner_hash(mode, post.metadata, source_path.read_text())
         banner_path = BannerPath.for_content(cf)
         abs_banner = project_root / banner_path
 
@@ -436,7 +450,7 @@ def generate_all(args):
                     continue
 
                 # Update cache
-                cache[str(banner_path)] = {"content_hash": content_hash}
+                cache[str(banner_path)] = {"banner_hash": content_hash}
                 generated_banners.append(abs_banner)
 
             browser.close()

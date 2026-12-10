@@ -5,7 +5,7 @@ Tests pure logic without requiring Hugo or Playwright:
 - Hugo list output parsing (URL mapping)
 - Mode selection (template vs page)
 - Banner path derivation
-- Cache hit/miss logic
+- Cache hit/miss logic and what a banner hash covers
 - Front matter filtering (custom images, drafts)
 - Section auto-discovery
 - Staged file parsing
@@ -20,7 +20,7 @@ from genscreenshots import (
     BannerPath,
     ContentFile,
     ScreenshotMode,
-    calculate_content_hash,
+    banner_hash,
     check_cache,
     discover_sections,
     parse_hugo_list,
@@ -213,13 +213,13 @@ class TestCacheLogic:
 
     def test_cache_hit_when_hash_matches(self):
         content_hash = "abc123"
-        cache = {"assets/img/banners/my-post.png": {"content_hash": "abc123"}}
+        cache = {"assets/img/banners/my-post.png": {"banner_hash": "abc123"}}
         banner_path = Path("assets/img/banners/my-post.png")
         assert check_cache(cache, banner_path, content_hash) is True
 
     def test_cache_miss_when_hash_differs(self):
         content_hash = "new_hash"
-        cache = {"assets/img/banners/my-post.png": {"content_hash": "old_hash"}}
+        cache = {"assets/img/banners/my-post.png": {"banner_hash": "old_hash"}}
         banner_path = Path("assets/img/banners/my-post.png")
         assert check_cache(cache, banner_path, content_hash) is False
 
@@ -233,7 +233,7 @@ class TestCacheLogic:
         """Even if cache says hit, if the PNG file doesn't exist, it's a miss."""
         content_hash = "abc123"
         banner_path = tmp_path / "assets/img/banners/my-post.png"
-        cache = {str(banner_path): {"content_hash": "abc123"}}
+        cache = {str(banner_path): {"banner_hash": "abc123"}}
         assert check_cache(cache, banner_path, content_hash, check_file=True) is False
 
     def test_cache_hit_when_banner_file_exists(self, tmp_path):
@@ -242,33 +242,63 @@ class TestCacheLogic:
         banner_path.parent.mkdir(parents=True, exist_ok=True)
         banner_path.write_bytes(b"fake png")
         content_hash = "abc123"
-        cache = {str(banner_path): {"content_hash": "abc123"}}
+        cache = {str(banner_path): {"banner_hash": "abc123"}}
         assert check_cache(cache, banner_path, content_hash, check_file=True) is True
 
 
-class TestCalculateContentHash:
-    """Test content hash calculation."""
+def post(**overrides) -> dict:
+    return {
+        "title": "Slow looking",
+        "subtitle": "Day 7",
+        "date": "2026-12-07",
+        **overrides,
+    }
 
-    def test_hash_is_md5_of_file_content(self, tmp_path):
-        f = tmp_path / "test.md"
-        content = "---\ntitle: Hello\n---\nBody text"
-        f.write_text(content)
-        expected = hashlib.md5(content.encode()).hexdigest()
-        assert calculate_content_hash(f) == expected
 
-    def test_different_content_gives_different_hash(self, tmp_path):
-        f1 = tmp_path / "a.md"
-        f2 = tmp_path / "b.md"
-        f1.write_text("content a")
-        f2.write_text("content b")
-        assert calculate_content_hash(f1) != calculate_content_hash(f2)
+class TestBannerHash:
+    """A banner is regenerated only when what it shows changes."""
 
-    def test_same_content_gives_same_hash(self, tmp_path):
-        f1 = tmp_path / "a.md"
-        f2 = tmp_path / "b.md"
-        f1.write_text("same content")
-        f2.write_text("same content")
-        assert calculate_content_hash(f1) == calculate_content_hash(f2)
+    def test_template_banner_ignores_body_edits(self):
+        before = banner_hash(ScreenshotMode.TEMPLATE, post(), "body")
+
+        after = banner_hash(ScreenshotMode.TEMPLATE, post(), "edited body")
+
+        assert after == before
+
+    def test_template_banner_ignores_fields_it_does_not_show(self):
+        before = banner_hash(ScreenshotMode.TEMPLATE, post(), "body")
+
+        after = banner_hash(ScreenshotMode.TEMPLATE, post(date="2026-12-10"), "body")
+
+        assert after == before
+
+    @pytest.mark.parametrize(
+        "changed",
+        [
+            pytest.param(post(title="Fast looking"), id="title changed"),
+            pytest.param(post(subtitle="Day 8"), id="subtitle changed"),
+            pytest.param(post(language="sv"), id="language added"),
+        ],
+    )
+    def test_template_banner_changes_with_shown_fields(self, changed):
+        before = banner_hash(ScreenshotMode.TEMPLATE, post(), "body")
+
+        after = banner_hash(ScreenshotMode.TEMPLATE, changed, "body")
+
+        assert after != before
+
+    def test_page_banner_is_md5_of_whole_file(self):
+        assert (
+            banner_hash(ScreenshotMode.PAGE, post(), "body")
+            == hashlib.md5(b"body").hexdigest()
+        )
+
+    def test_page_banner_changes_with_body_edits(self):
+        before = banner_hash(ScreenshotMode.PAGE, post(), "body")
+
+        after = banner_hash(ScreenshotMode.PAGE, post(), "edited body")
+
+        assert after != before
 
 
 class TestDiscoverSections:
