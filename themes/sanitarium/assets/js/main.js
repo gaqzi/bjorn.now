@@ -148,3 +148,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// Sidenotes: on narrow screens each number expands its note inline, and
+// several can be open at once. On wide screens CSS shows them in the margin.
+document.addEventListener('DOMContentLoaded', function() {
+    // until-found keeps closed notes findable with find-in-page, which then
+    // opens them; browsers without it fall back to plain hidden
+    const findable = 'onbeforematch' in document.body;
+
+    document.querySelectorAll('.sidenote-toggle').forEach(toggle => {
+        const note = document.getElementById(toggle.getAttribute('aria-controls'));
+        const close = () => note.setAttribute('hidden', findable ? 'until-found' : '');
+        close();
+
+        note.addEventListener('beforematch', () => toggle.setAttribute('aria-expanded', 'true'));
+
+        toggle.addEventListener('click', () => {
+            const opening = note.hasAttribute('hidden');
+            if (opening) {
+                note.removeAttribute('hidden');
+            } else {
+                close();
+            }
+            toggle.setAttribute('aria-expanded', String(opening));
+        });
+    });
+});

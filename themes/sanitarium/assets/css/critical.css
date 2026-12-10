@@ -334,3 +334,109 @@ blockquote {
 
 /* Hide initially because it has a bunch of extra stuff, only enable when main has loaded */
 footer { visibility: hidden; height: 0; }
+
+/* Sidenotes: margin notes on wide screens, expanded inline from the number otherwise.
+   Layout lives here so notes don't jump when main.css arrives. */
+:root {
+    --sidenote-width: 12rem;
+    --sidenote-gap: 1.5rem;
+}
+
+article {
+    counter-reset: sidenote;
+}
+
+.sidenote-number {
+    counter-increment: sidenote;
+    position: relative;
+    padding-left: 0.1em;
+    font-size: 0.7em;
+    vertical-align: super;
+    line-height: 0;
+    color: var(--main-accent-color);
+
+    &::before {
+        content: counter(sidenote);
+    }
+}
+
+.sidenote-number::before {
+    font-family: var(--system-sans);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+blockquote .sidenote {
+    font-style: normal;
+}
+
+.sidenote-toggle {
+    position: absolute;
+    inset: -0.1em -0.15em;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+}
+
+/* Narrow screens: an open note sits under the line it belongs to */
+.sidenote {
+    display: block;
+    margin: var(--space-xs) 0 var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    border-left: var(--quote-border-width) solid var(--quote-border-color);
+    background: var(--quote-bg-color);
+    color: var(--text-meta-color);
+    font-size: 0.9rem;
+    line-height: 1.4;
+
+    & a {
+        text-decoration-thickness: 1px;
+    }
+}
+
+/* Closed. The noscript style in head.html shows these when there's no JS. */
+.sidenote[hidden] {
+    display: none;
+}
+
+/* Closed but findable with find-in-page. content-visibility needs a box
+   that isn't inline, so give it an empty one that doesn't break the line. */
+.sidenote[hidden="until-found"] {
+    display: inline-block;
+    width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+@media (min-width: 72rem) {
+    .sidenote-toggle {
+        display: none;
+    }
+
+    /* On wide screens the note is always shown, open or not */
+    .sidenote, .sidenote[hidden] {
+        display: block;
+        content-visibility: visible;
+        width: var(--sidenote-width);
+        padding: 0;
+        border: 0;
+        background: none;
+        float: right;
+        clear: right;
+        margin: 0 calc(-1 * (var(--sidenote-width) + var(--sidenote-gap))) var(--space-sm) 0;
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    /* Quotes clip their overflow, which would hide the note */
+    blockquote:has(.sidenote) {
+        overflow: visible;
+
+        /* Reach past the quote's right margin and padding too */
+        & .sidenote, & .sidenote[hidden] {
+            margin-right: calc(-1 * (var(--sidenote-width) + var(--sidenote-gap) + var(--space-lg) + 1rem));
+        }
+    }
+}

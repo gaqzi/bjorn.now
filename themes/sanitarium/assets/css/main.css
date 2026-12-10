@@ -1598,3 +1598,27 @@ dfn {
         border-bottom: none;
     }
 }
+
+/* Sidenotes, see shortcodes/sidenote.html. Layout is in critical.css. */
+.sidenote-toggle {
+    cursor: pointer;
+
+    /* A finger-sized hit area without pushing the words apart */
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -0.75em -0.5em;
+    }
+}
+
+.sidenote-number:has(.sidenote-toggle:hover) {
+    text-decoration: underline;
+}
+
+.sidenote-toggle {
+    &:focus-visible {
+        outline: 2px solid var(--main-accent-color);
+        outline-offset: 1px;
+        border-radius: 2px;
+    }
+}

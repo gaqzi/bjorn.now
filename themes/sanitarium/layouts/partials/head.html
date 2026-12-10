@@ -5,6 +5,8 @@
 <!-- Stylesheets -->
 {{ $critical := resources.Get "css/critical.css" | minify -}}
 <style>{{ $critical.Content | safeCSS }}</style>
+{{- /* Without JS nothing can open a sidenote, so show them all expanded */}}
+<noscript><style>.sidenote[hidden] { display: block; } .sidenote-toggle { display: none; }</style></noscript>
 
 {{ partial "head/css.html" . }}
 

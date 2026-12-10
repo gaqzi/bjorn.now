@@ -1,0 +1,3 @@
+{{- /* Feed readers ignore our CSS, so the note becomes a parenthetical. */ -}}
+{{- " " -}}<small>({{ .Inner | .Page.RenderString }})</small>
+{{- /* trailing newline */ -}}

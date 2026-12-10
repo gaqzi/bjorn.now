@@ -23,6 +23,12 @@
 - **Link**: External link posts with titles.
 - **`full: true`**: Show full content in listings instead of truncating with a "more" link. For TILs and scraps that are just slightly too long for Hugo's auto-summary.
 
+### Sidenotes
+- `{{< sidenote >}}Markdown note{{< /sidenote >}}` right after the word it annotates, with no space before it
+- Wide screens show notes in the right margin; on narrower ones the number expands the note inline (several can be open, and find-in-page opens them); feeds get `(note)` inline
+- Files: `shortcodes/sidenote.html` (web), `shortcodes/sidenote.rss.xml` (feed), the sidenote sections of `critical.css` (layout) and `main.css`, and the toggle in `main.js`
+- Keep notes short: they're narrow in the margin
+
 ### Image Slideshows
 - Add an `images` array to front matter with `src` and `alt` fields:
   ```yaml
