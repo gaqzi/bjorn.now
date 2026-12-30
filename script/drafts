@@ -16,7 +16,7 @@ case "${MODE}" in
 esac
 
 # Get drafts list (skip header, sort by date most recent first)
-drafts=$(hugo list drafts | xsv select date,path | xsv sort -R -s date | tail -n +2)
+drafts=$(hugo list drafts | xan select date,path | xan sort -R -s date | tail -n +2)
 
 # Check if any drafts exist
 if [ -z "$drafts" ]; then
