@@ -4,6 +4,13 @@
 
 set -e
 
+# Always run with the flake's tools, whatever the shell or IDE that commits
+# has on its PATH
+if [ -z "$BLOG_HOOK_IN_FLAKE" ]; then
+  export BLOG_HOOK_IN_FLAKE=1
+  exec nix develop --no-warn-dirty -c "$0" "$@"
+fi
+
 # Get list of staged files
 STAGED_FILES=$(git diff --cached --name-only)
 
