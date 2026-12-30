@@ -64,7 +64,11 @@
             {{- $images := "" }}
             {{- with .Params.images }}
                 {{- range . }}
-                    {{- $images = print $images `<img src="` (printf "%s%s" site.BaseURL (strings.TrimPrefix "/" .src) | htmlEscape) `" alt="` (htmlEscape .alt) `">` }}
+                    {{- $image := print `<img src="` (printf "%s%s" site.BaseURL (strings.TrimPrefix "/" .src) | htmlEscape) `" alt="` (htmlEscape .alt) `">` }}
+                    {{- with strings.TrimSpace (string (.caption | default "")) }}
+                        {{- $image = print `<figure>` $image `<figcaption>` (htmlEscape .) `</figcaption></figure>` }}
+                    {{- end }}
+                    {{- $images = print $images $image }}
                 {{- end }}
             {{- end }}
             <content:encoded>{{ print "<![CDATA[" $images .Content "]]>" | safeHTML }}</content:encoded>

@@ -5,7 +5,10 @@ theme = 'sanitarium'
 
 defaultContentLanguage = "en"
 
+# Section defaults. bannerDefault is title or screenshot, see script/genscreenshots.py
 cascade = [
+  { _target = { path = "/blog/**" }, bannerDefault = "title" },
+  { _target = { path = "/crumb/**" }, bannerDefault = "title" },
   { _target = { path = "/archive/**" }, outputs = ["HTML"], sitemap = { disable = true } },
   { _target = { path = "/til/**"}, noPageTitle = true},
   { _target = { path = "/link/**"}, full = true, noPageTitle = true },
@@ -126,7 +129,6 @@ enableEmoji = true
   # Site settings
   description = "careful chaos in practice"
   mainSections = ["blog", "til", "link", "crumb", "scrap", "devlog"]
-  bannerSections = ["blog", "crumb"]
 
   # Theme appearance
   enableCodeHighlighting = true

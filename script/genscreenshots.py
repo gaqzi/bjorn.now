@@ -2,9 +2,13 @@
 """
 OG Image Generator using Playwright screenshots.
 
-Two modes determined by section:
-- Template mode (bannerSections like blog, crumb): screenshots the banner template at /{path}/banner.html
-- Page mode (all other sections): screenshots the rendered page with injected CSS to hide chrome
+Two kinds of banner:
+- title: screenshots the banner template at /{path}/banner.html
+- screenshot: screenshots the rendered page with injected CSS to hide chrome
+
+A post picks one with `banner` in its front matter. Otherwise its section's
+bannerDefault in hugo.toml's cascade applies, and then screenshot. Posts with
+their own `image` or `images` only get a banner when they set `banner`.
 
 Discovers content from markdown files, caches via MD5 of file content, and only
 regenerates when source changes.
@@ -26,6 +30,7 @@ import time
 import tomllib
 from dataclasses import dataclass
 from enum import Enum
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
@@ -40,16 +45,10 @@ from blog.optimize_png import optimize_files
 
 
 class ScreenshotMode(Enum):
-    TEMPLATE = "template"
-    PAGE = "page"
+    """The values are what `banner` and `bannerDefault` accept."""
 
-    @staticmethod
-    def for_section(section: str, banner_sections: list[str]) -> "ScreenshotMode":
-        return (
-            ScreenshotMode.TEMPLATE
-            if section in banner_sections
-            else ScreenshotMode.PAGE
-        )
+    TEMPLATE = "title"
+    PAGE = "screenshot"
 
 
 @dataclass
@@ -122,10 +121,34 @@ class BannerPath:
         return Path("assets/img/banners") / f"{cf.path.stem}.png"
 
 
+def section_banner_default(config: dict, section: str) -> Optional[str]:
+    """The bannerDefault that hugo.toml's cascade sets for a section, if any."""
+    for entry in config.get("cascade", []):
+        pattern = entry.get("_target", {}).get("path", "")
+        if "bannerDefault" in entry and fnmatchcase(f"/{section}/post", pattern):
+            return entry["bannerDefault"]
+    return None
+
+
+def banner_mode(front_matter: dict, section_default: Optional[str]) -> ScreenshotMode:
+    """Pick the banner: the post's own, the section default, then screenshot."""
+    banner = front_matter.get("banner") or section_default or ScreenshotMode.PAGE.value
+    try:
+        return ScreenshotMode(banner)
+    except ValueError:
+        valid = " or ".join(mode.value for mode in ScreenshotMode)
+        raise ValueError(f"banner must be {valid}, got {banner!r}") from None
+
+
 def should_skip(front_matter: dict) -> bool:
     """Check if a post should be skipped (has custom image or is a draft)."""
     if front_matter.get("draft"):
         return True
+
+    # A banner set on the post itself beats its images (keep in sync with
+    # partials/head/banner-image.html)
+    if front_matter.get("banner"):
+        return False
 
     # Skip if post has a custom image
     if front_matter.get("image"):
@@ -184,7 +207,7 @@ EXPECTED_FONTS = {
     },
     ScreenshotMode.PAGE: {
         "#og-branding": "Avenir",
-        "main p": "Charter",
+        "main .content p": "Charter",
     },
 }
 
@@ -407,7 +430,6 @@ def generate_all(args):
     """Main generation pipeline."""
     project_root = Path(args.project_root)
     config = load_hugo_config(project_root)
-    banner_sections = config.get("params", {}).get("bannerSections", [])
     content_dir = project_root / "content"
 
     # Discover sections
@@ -456,8 +478,14 @@ def generate_all(args):
         if not source_path.exists():
             continue
 
-        mode = ScreenshotMode.for_section(cf.section, banner_sections)
         post = frontmatter.load(str(source_path))
+        try:
+            mode = banner_mode(
+                post.metadata, section_banner_default(config, cf.section)
+            )
+        except ValueError as e:
+            print(f"Error: {cf.path}: {e}", file=sys.stderr)
+            return 1
         content_hash = banner_hash(mode, post.metadata, source_path.read_text())
         banner_path = BannerPath.for_content(cf)
         abs_banner = project_root / banner_path
@@ -465,7 +493,7 @@ def generate_all(args):
         if check_cache(cache, banner_path, content_hash, check_file=True):
             continue
 
-        to_generate.append((cf, content_hash, banner_path))
+        to_generate.append((cf, mode, content_hash, banner_path))
 
     if not to_generate:
         print("All banners are up-to-date.")
@@ -494,13 +522,11 @@ def generate_all(args):
 
             generated_banners = []
             font_skipped = []
-            for cf, content_hash, banner_path in to_generate:
+            for cf, mode, content_hash, banner_path in to_generate:
                 url_path = url_map.get(str(cf.path))
                 if not url_path:
                     print(f"  Warning: no URL found for {cf.path}, skipping")
                     continue
-
-                mode = ScreenshotMode.for_section(cf.section, banner_sections)
 
                 if mode == ScreenshotMode.TEMPLATE:
                     full_url = f"{base_url}{url_path}banner.html"
@@ -573,7 +599,11 @@ def generate_all(args):
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Generate OG images via Playwright screenshots"
+        description="Generate OG images via Playwright screenshots",
+        epilog="A post's `banner` front matter picks title (the title banner) or "
+        "screenshot (a picture of the page). Without it, the section's "
+        "bannerDefault in hugo.toml applies, then screenshot. Posts with their "
+        "own `image` or `images` only get a banner when they set `banner`.",
     )
     parser.add_argument(
         "--staged-only",

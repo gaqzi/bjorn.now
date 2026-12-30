@@ -3,11 +3,11 @@ Tests for the screenshot-based OG image generator.
 
 Tests pure logic without requiring Hugo or Playwright:
 - Hugo list output parsing (URL mapping)
-- Mode selection (template vs page)
+- Banner choice (page, section default, fallback)
 - Banner path derivation
 - Cache hit/miss logic and what a banner hash covers
 - Font checks (designed vs fallback fonts)
-- Front matter filtering (custom images, drafts)
+- Front matter filtering (custom images, own banner, drafts)
 - Section auto-discovery
 - Staged file parsing
 """
@@ -18,17 +18,24 @@ from pathlib import Path
 
 import pytest
 from genscreenshots import (
+    EXPECTED_FONTS,
+    HIDE_CHROME_CSS,
     BannerPath,
     ContentFile,
     ScreenshotMode,
     banner_hash,
+    banner_mode,
     check_cache,
     discover_sections,
     font_mismatches,
+    load_hugo_config,
     parse_hugo_list,
     parse_staged_files,
+    rendered_fonts,
+    section_banner_default,
     should_skip,
 )
+from playwright.sync_api import sync_playwright
 
 
 class TestParseHugoList:
@@ -87,48 +94,92 @@ class TestParseHugoList:
             assert "://" not in url
 
 
-class TestScreenshotMode:
-    """Test mode selection based on section membership in bannerSections."""
+def site_config() -> dict:
+    return {
+        "cascade": [
+            {"_target": {"path": "/link/**"}, "full": True},
+            {"_target": {"path": "/crumb/**"}, "bannerDefault": "title"},
+        ]
+    }
 
-    def test_blog_is_template_mode(self):
-        assert (
-            ScreenshotMode.for_section("blog", ["blog", "crumb"])
-            == ScreenshotMode.TEMPLATE
-        )
 
-    def test_crumb_is_template_mode(self):
-        assert (
-            ScreenshotMode.for_section("crumb", ["blog", "crumb"])
-            == ScreenshotMode.TEMPLATE
-        )
+class TestSectionBannerDefault:
+    """Section defaults come from the cascade in hugo.toml."""
 
-    def test_til_is_page_mode(self):
-        assert (
-            ScreenshotMode.for_section("til", ["blog", "crumb"]) == ScreenshotMode.PAGE
-        )
+    @pytest.mark.parametrize(
+        "section, want",
+        [
+            pytest.param("crumb", "title", id="section with a default"),
+            pytest.param("link", None, id="section in the cascade without one"),
+            pytest.param("til", None, id="section not in the cascade"),
+        ],
+    )
+    def test_reads_the_sections_own_entry(self, section, want):
+        assert section_banner_default(site_config(), section) == want
 
-    def test_scrap_is_page_mode(self):
-        assert (
-            ScreenshotMode.for_section("scrap", ["blog", "crumb"])
-            == ScreenshotMode.PAGE
-        )
+    def test_a_config_without_a_cascade_has_no_defaults(self):
+        assert section_banner_default({}, "crumb") is None
 
-    def test_link_is_page_mode(self):
-        assert (
-            ScreenshotMode.for_section("link", ["blog", "crumb"]) == ScreenshotMode.PAGE
-        )
+    @pytest.mark.parametrize(
+        "section, want",
+        [
+            ("blog", ScreenshotMode.TEMPLATE),
+            ("crumb", ScreenshotMode.TEMPLATE),
+            ("til", ScreenshotMode.PAGE),
+            ("scrap", ScreenshotMode.PAGE),
+            ("link", ScreenshotMode.PAGE),
+            ("devlog", ScreenshotMode.PAGE),
+            ("archive", ScreenshotMode.PAGE),
+        ],
+    )
+    def test_defaults_of_this_site(self, section, want):
+        config = load_hugo_config(Path(__file__).parent.parent)
 
-    def test_devlog_is_page_mode(self):
-        assert (
-            ScreenshotMode.for_section("devlog", ["blog", "crumb"])
-            == ScreenshotMode.PAGE
-        )
+        assert banner_mode({}, section_banner_default(config, section)) == want
 
-    def test_archive_is_page_mode(self):
-        assert (
-            ScreenshotMode.for_section("archive", ["blog", "crumb"])
-            == ScreenshotMode.PAGE
-        )
+
+class TestBannerMode:
+    """The page's own banner wins, then the section default, then screenshot."""
+
+    @pytest.mark.parametrize(
+        "front_matter, section_default, want",
+        [
+            pytest.param({}, None, ScreenshotMode.PAGE, id="nothing set"),
+            pytest.param({}, "title", ScreenshotMode.TEMPLATE, id="section default"),
+            pytest.param(
+                {"banner": "screenshot"},
+                "title",
+                ScreenshotMode.PAGE,
+                id="page beats section",
+            ),
+            pytest.param(
+                {"banner": "title"}, None, ScreenshotMode.TEMPLATE, id="page only"
+            ),
+            pytest.param(
+                {"banner": None},
+                "title",
+                ScreenshotMode.TEMPLATE,
+                id="left empty on the page",
+            ),
+        ],
+    )
+    def test_precedence(self, front_matter, section_default, want):
+        assert banner_mode(front_matter, section_default) == want
+
+    @pytest.mark.parametrize(
+        "front_matter, section_default",
+        [
+            pytest.param({"banner": "page"}, "title", id="on the page"),
+            pytest.param({}, "page", id="as a section default"),
+        ],
+    )
+    def test_an_unknown_banner_names_the_valid_ones(
+        self, front_matter, section_default
+    ):
+        with pytest.raises(
+            ValueError, match="banner must be title or screenshot, got 'page'"
+        ):
+            banner_mode(front_matter, section_default)
 
 
 class TestBannerPath:
@@ -208,6 +259,16 @@ class TestShouldSkip:
     def test_skip_post_with_image_map(self):
         front_matter = {"image": {"path": "/img/photo.jpg"}}
         assert should_skip(front_matter) is True
+
+    @pytest.mark.parametrize("banner", ["title", "screenshot"])
+    @pytest.mark.parametrize(
+        "own_image", [{"image": "/img/a.jpg"}, {"images": [{"src": "/img/a.jpg"}]}]
+    )
+    def test_the_pages_own_banner_beats_its_images(self, own_image, banner):
+        assert should_skip({**own_image, "banner": banner}) is False
+
+    def test_skip_draft_with_its_own_banner(self):
+        assert should_skip({"draft": True, "banner": "screenshot"}) is True
 
 
 class TestCacheLogic:
@@ -447,3 +508,19 @@ class TestParseStagedFiles:
         git_output = "content/blog/deleted-post.md\n"
         result = parse_staged_files(git_output)
         assert result == [Path("content/blog/deleted-post.md")]
+
+
+def test_a_hidden_subtitle_is_not_taken_for_a_missing_font():
+    """Screenshots hide the header, so its subtitle renders no fonts."""
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        page = browser.new_page()
+        page.set_content(
+            f"<style>{HIDE_CHROME_CSS}</style>"
+            "<main><header><p class='subtitle'>Hidden</p></header>"
+            "<div class='content'><p>Shown</p></div></main>"
+        )
+        fonts = rendered_fonts(page, EXPECTED_FONTS[ScreenshotMode.PAGE])
+        browser.close()
+
+    assert fonts and all(fonts.values())

@@ -19,6 +19,13 @@ function getTransition() {
     return prefersReducedMotion ? 'transform 0s' : 'transform 0.3s ease-out';
 }
 
+// Show the slide's caption, if it has one
+function showCaption(captions, index) {
+    captions.forEach(caption => {
+        caption.classList.toggle('active', Number(caption.dataset.slide) === index);
+    });
+}
+
 // Track all slideshow instances for resize handling
 const slideshowInstances = [];
 
@@ -34,6 +41,7 @@ document.querySelectorAll('.slideshow-wrapper').forEach(wrapper => {
     const track = slideshow.querySelector('.slideshow-track');
     const slides = slideshow.querySelectorAll('.slideshow-slide');
     const indicators = slideshow.querySelectorAll('.slideshow-indicator');
+    const captions = slideshow.querySelectorAll('.slideshow-caption');
     const prevButton = slideshow.querySelector('.slideshow-nav-prev');
     const nextButton = slideshow.querySelector('.slideshow-nav-next');
     const slideshowImages = slideshow.querySelector('.slideshow-images');
@@ -70,6 +78,8 @@ document.querySelectorAll('.slideshow-wrapper').forEach(wrapper => {
         // Update active slide
         slides[currentSlide].classList.remove('active');
         slides[index].classList.add('active');
+
+        showCaption(captions, index);
 
         // Update indicators
         if (hasMultipleSlides) {
@@ -219,6 +229,7 @@ document.querySelectorAll('.slideshow-wrapper').forEach(wrapper => {
     // State scoped to THIS slideshow instance
     let imagesData = [];
     let lightboxIndicatorsList = [];
+    let lightboxCaptions = [];
     let currentLightboxIndex = 0;
     let lbIsDragging = false;
     let lbStartX = 0;
@@ -289,6 +300,14 @@ document.querySelectorAll('.slideshow-wrapper').forEach(wrapper => {
             });
         }
 
+        // Repeat the captions below the indicators, as in the slideshow
+        const captionArea = slideshow.querySelector('.slideshow-captions');
+        if (captionArea) {
+            const copy = captionArea.cloneNode(true);
+            lightbox.querySelector('.lightbox-content').appendChild(copy);
+            lightboxCaptions = copy.querySelectorAll('.slideshow-caption');
+        }
+
         isTrackBuilt = true;
     }
 
@@ -313,6 +332,8 @@ document.querySelectorAll('.slideshow-wrapper').forEach(wrapper => {
         // Wrap around
         if (index < 0) index = imagesData.length - 1;
         if (index >= imagesData.length) index = 0;
+
+        showCaption(lightboxCaptions, index);
 
         // Update indicators
         if (lightboxIndicatorsList.length > 0) {

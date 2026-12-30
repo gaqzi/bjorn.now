@@ -1,6 +1,28 @@
 {{ $ogImage := "" }}
 
-{{/* Check for images array first */}}
+{{/* The banner made by script/genscreenshots.py, if there is one */}}
+{{ $generated := "" }}
+{{ $slug := "" }}
+{{ if .File }}
+    {{ $slug = .File.ContentBaseName }}
+{{ else if .Params.slug }}
+    {{ $slug = .Params.slug }}
+{{ else if .Slug }}
+    {{ $slug = .Slug }}
+{{ else }}
+    {{ $slug = path.Base .RelPermalink | strings.TrimSuffix ".html" }}
+{{ end }}
+{{ with resources.Get (printf "/img/banners/%s.png" $slug) }}
+    {{ $generated = .RelPermalink }}
+{{ end }}
+
+{{/* A banner set on the page itself beats its images; a section's
+     bannerDefault doesn't (keep in sync with should_skip in the script) */}}
+{{ if .Params.banner }}
+    {{ $ogImage = $generated }}
+{{ end }}
+
+{{ if not $ogImage }}
 {{ with .Params.images }}
     {{ if gt (len .) 0 }}
         {{ $src := (index . 0).src }}
@@ -11,6 +33,7 @@
             {{ $ogImage = $src }}
         {{ end }}
     {{ end }}
+{{ end }}
 {{ end }}
 
 {{ if not $ogImage }}
@@ -24,20 +47,7 @@
 {{ end }}
 
 {{ if not $ogImage }}
-    {{ $slug := "" }}
-    {{ if .File }}
-        {{ $slug = .File.ContentBaseName }}
-    {{ else if .Params.slug }}
-        {{ $slug = .Params.slug }}
-    {{ else if .Slug }}
-        {{ $slug = .Slug }}
-    {{ else }}
-        {{ $slug = path.Base .RelPermalink | strings.TrimSuffix ".html" }}
-    {{ end }}
-    {{ $defaultBannerPath := printf "/img/banners/%s.png" $slug }}
-    {{ with resources.Get $defaultBannerPath }}
-        {{ $ogImage = .RelPermalink }}
-    {{ end }}
+    {{ $ogImage = $generated }}
 {{ end }}
 
 {{ if and (not $ogImage) .Site.Params.defaultImage }}
