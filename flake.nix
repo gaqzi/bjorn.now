@@ -23,7 +23,9 @@
           system: f nixpkgs.legacyPackages.${system} nixpkgs-hugo.legacyPackages.${system}.hugo
         );
 
-      # What the Chromium that Playwright downloads links against
+      # What the Chromium that Playwright downloads links against. If it stops
+      # starting after an upgrade, add the library its error names. ldd doesn't
+      # go through nix-ld, so it lists these as missing even when they work.
       chromiumLibs =
         pkgs: with pkgs; [
           alsa-lib
@@ -55,6 +57,8 @@
           # Only what the GitHub Actions build needs, to keep it quick
           ci = pkgs.mkShellNoCC { packages = [ hugo ]; };
 
+          # Python packages come from uv.lock and the browser from Playwright,
+          # so neither belongs here
           default = pkgs.mkShellNoCC (
             {
               packages = [

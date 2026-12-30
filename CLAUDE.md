@@ -3,6 +3,7 @@
 ## Commands
 - Development: `hugo server` or `hugo server --disableFastRender`
 - Production: `hugo` or `hugo --minify`
+- Tools come from `flake.nix`. If `hugo` or `uv` isn't found, prefix the command with `nix develop -c`, e.g. `nix develop -c script/test`
 
 ## Scripts
 - ALWAYS run tests with `script/test`. Pass pytest args directly: `script/test -v --tb=short`
