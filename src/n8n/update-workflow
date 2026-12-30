@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # This script will read the specified file and update it the web,
 # assumed to be a temporary file.
 # Then the update as returned by n8n is stored in the second argument,

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pre-commit hook to ensure referenced asset files are staged
 #
 # Checks the lines being added to content/ and data/ for asset references

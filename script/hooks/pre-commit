@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pre-commit hook to run linting and tests
 # Only runs checks when relevant files are changed
 
