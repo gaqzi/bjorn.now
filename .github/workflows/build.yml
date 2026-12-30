@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: cachix/install-nix-action@v32
+
       - name: Build the deployment hugo artifact
-        uses: docker://hugomods/hugo:exts-0.152.2
-        with:
-          args: build --minify
+        run: nix develop .#ci -c hugo build --minify
 
       - uses: actions/upload-artifact@v6
         with:
