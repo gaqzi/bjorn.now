@@ -66,12 +66,12 @@ function getAsdfArch() {
   esac
 }
 
-# Map normalized arch to xsv's Rust target naming convention
-function getXsvArch() {
+# Map normalized arch to the Rust target xan publishes for Linux
+function getXanTarget() {
   local arch="$1"
   case "$arch" in
-    x86_64) echo "x86_64" ;;
-    arm64)  echo "aarch64" ;;
+    x86_64) echo "x86_64-unknown-linux-musl" ;;
+    arm64)  echo "aarch64-unknown-linux-gnu" ;;
     *)      echo "unknown" ;;
   esac
 }
@@ -252,54 +252,53 @@ function installAsdfLinux() {
   log_info "Note: Restart your shell or source your rc file for PATH changes"
 }
 
-function installXsvLinux() {
-  if command -v xsv &> /dev/null; then
-    log_info "xsv already installed"
+function installXanLinux() {
+  if command -v xan &> /dev/null; then
+    log_info "xan already installed"
     return 0
   fi
 
   # Detect architecture
   local arch=$(detectArch)
-  local xsv_arch=$(getXsvArch "$arch")
+  local xan_target=$(getXanTarget "$arch")
 
-  if [[ "$xsv_arch" == "unknown" ]]; then
-    log_info "xsv not available for architecture: $(uname -m), skipping..."
-    log_info "Note: xsv is optional for CSV processing"
+  if [[ "$xan_target" == "unknown" ]]; then
+    log_info "xan not available for architecture: $(uname -m), skipping..."
+    log_info "Note: xan is optional for CSV processing"
     return 0  # Optional tool, skip gracefully
   fi
 
-  local xsv_version="0.13.0"
+  local xan_version="0.61.0"
   local install_dir="$HOME/.local/bin"
   local tmp_dir=$(mktemp -d)
 
-  log_info "Installing xsv ${xsv_version} for ${xsv_arch}-unknown-linux-musl..."
+  log_info "Installing xan ${xan_version} for ${xan_target}..."
   mkdir -p "${install_dir}"
 
   cd "${tmp_dir}" || return 1
 
-  # Download musl build (static linking, better portability)
-  local download_url="https://github.com/BurntSushi/xsv/releases/download/${xsv_version}/xsv-${xsv_version}-${xsv_arch}-unknown-linux-musl.tar.gz"
+  local download_url="https://github.com/medialab/xan/releases/download/${xan_version}/xan-${xan_target}.tar.gz"
 
   wget -q "${download_url}" || {
-    log_error "Failed to download xsv (optional tool), skipping..."
-    log_info "Note: xsv is optional for CSV processing"
+    log_error "Failed to download xan (optional tool), skipping..."
+    log_info "Note: xan is optional for CSV processing"
     return 0  # Optional tool, return success
   }
 
-  tar -xzf "xsv-${xsv_version}-${xsv_arch}-unknown-linux-musl.tar.gz" || {
-    log_error "Failed to extract xsv, skipping..."
+  tar -xzf "xan-${xan_target}.tar.gz" || {
+    log_error "Failed to extract xan, skipping..."
     return 0
   }
 
-  mv xsv "${install_dir}/" || {
-    log_error "Failed to move xsv to ${install_dir}, skipping..."
+  mv xan "${install_dir}/" || {
+    log_error "Failed to move xan to ${install_dir}, skipping..."
     return 0
   }
 
   cd - > /dev/null
   rm -rf "${tmp_dir}"
 
-  log_info "xsv installed successfully"
+  log_info "xan installed successfully"
 }
 
 # ============================================================
@@ -334,19 +333,19 @@ function installAsdfMac() {
   exit 1
 }
 
-function installXsvMac() {
-  if command -v xsv &> /dev/null; then
-    log_info "xsv already installed"
+function installXanMac() {
+  if command -v xan &> /dev/null; then
+    log_info "xan already installed"
     return 0
   fi
 
-  log_info "xsv not installed, installing with homebrew"
-  if ! brew install xsv; then
-    log_error "Failed to install xsv"
+  log_info "xan not installed, installing with homebrew"
+  if ! brew install xan; then
+    log_error "Failed to install xan"
     return 1
   fi
 
-  log_info "xsv installed successfully"
+  log_info "xan installed successfully"
 }
 
 # ============================================================
@@ -387,22 +386,22 @@ function installUv() {
   fi
 }
 
-function installXsv() {
+function installXan() {
   if isClaudeCodeWeb; then
-    log_info "xsv not available in Claude Code Web, skipping..."
-    log_info "Note: xsv is optional for CSV processing"
+    log_info "xan not available in Claude Code Web, skipping..."
+    log_info "Note: xan is optional for CSV processing"
     return 0
   fi
 
   case "$OS_TYPE" in
     macos)
-      installXsvMac
+      installXanMac
       ;;
     linux)
-      installXsvLinux
+      installXanLinux
       ;;
     *)
-      log_error "Unsupported OS for xsv installation: $OS_TYPE"
+      log_error "Unsupported OS for xan installation: $OS_TYPE"
       return 1
       ;;
   esac
@@ -479,8 +478,8 @@ else
   uv run playwright install chromium || exit 1
 fi
 
-log_info "Installing xsv for CSV processing"
-installXsv
+log_info "Installing xan for CSV processing"
+installXan
 
 log_info "Installing pre-commit hook"
 installPreCommitHook
