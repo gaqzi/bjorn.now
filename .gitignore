@@ -13,3 +13,6 @@ plan.md
 
 # Temporary files
 tmp/
+
+# direnv
+.direnv/

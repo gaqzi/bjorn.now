@@ -1,5 +1,21 @@
 # bjorn.now
 
+## Setup
+
+`nix develop` gives you a shell with Hugo, uv and the other tools the
+scripts use. With direnv, run `direnv allow` once and it loads when you
+enter the directory. GitHub Actions builds the site with the same Hugo,
+through the smaller `ci` shell.
+
+uv manages the Python packages, and Playwright manages its own browser.
+Install the browser once, and again when Playwright's version changes in
+`uv.lock`:
+
+    uv run playwright install chromium
+
+On NixOS the browser needs `programs.nix-ld.enable = true` in the system
+configuration.
+
 ## Banner fonts
 
 The OG banners are screenshots taken by `script/genscreenshots.py`, which
