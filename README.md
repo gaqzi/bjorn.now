@@ -13,6 +13,9 @@ Install the browser once, and again when Playwright's version changes in
 
     uv run playwright install chromium
 
+Playwright also deletes browsers it thinks no project uses any more. Set
+`PLAYWRIGHT_SKIP_BROWSER_GC=1` to keep them.
+
 On NixOS the browser needs `programs.nix-ld.enable = true` in the system
 configuration.
 
