@@ -135,6 +135,13 @@ validate_tags() {
     done
 }
 
+# Edit a file with a sed expression. GNU and BSD sed only agree on -i when a
+# backup suffix is attached to it.
+replace_in_file() {
+    sed -i.bak "$1" "$2"
+    rm "$2.bak"
+}
+
 # Get content type
 if [ -z "$CONTENT_TYPE" ]; then
     valid_types=$(get_valid_types)
@@ -200,17 +207,17 @@ if [ -n "$TAGS_VALUE" ]; then
         fi
         tags_yaml+="'${tags[$i]}'"
     done
-    sed -i '' "s/tags: \[\]/tags: [$tags_yaml]/" "$filename"
+    replace_in_file "s/tags: \[\]/tags: [$tags_yaml]/" "$filename"
 fi
 
 # Update series field if --series flag was provided
 if [ -n "$SERIES_VALUE" ]; then
-    sed -i '' "s/series: \[\]/series: ['$SERIES_VALUE']/" "$filename"
+    replace_in_file "s/series: \[\]/series: ['$SERIES_VALUE']/" "$filename"
 fi
 
 # Update location field if --location flag was provided
 if [ -n "$LOCATION_VALUE" ]; then
-    sed -i '' "s/location: .*$/location: $LOCATION_VALUE/" "$filename"
+    replace_in_file "s/location: .*$/location: $LOCATION_VALUE/" "$filename"
 fi
 
 echo "Created: $filename"
